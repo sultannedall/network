@@ -1,0 +1,124 @@
+="============================================================================"
+= TCP AND UDP CLIENT/SERVER APPLICATION TEST RESULTS
+= Student ID: 1203147 (Last 3 digits: 147)
+= TCP Port: 8470 (147 + 7000)
+= UDP Port: 8471 (147 + 7001)
+="============================================================================"
+
+SCENARIO 1: NORMAL EXECUTION (Server starts first, then Client)
+================================================================
+
+[CLIENT OUTPUT]
+==================================================
+CLIENT STARTING
+==================================================
+[TCP CLIENT] Starting...
+[TCP CLIENT] Connected to server at 127.0.0.1:8470
+[TCP CLIENT] Sent: HELLO SERVER
+[TCP CLIENT] Received: ACK0
+[TCP CLIENT] Sent: Message 1
+[TCP CLIENT] Received: ACK1
+[TCP CLIENT] Sent: Message 2
+[TCP CLIENT] Received: ACK2
+[TCP CLIENT] Sent: Message 3
+[TCP CLIENT] Received: ACK3
+[TCP CLIENT] Sent: Message 4
+[TCP CLIENT] Received: ACK4
+[TCP CLIENT] Sent: Message 5
+[TCP CLIENT] Received: ACK5
+[UDP CLIENT] Starting...
+[TCP CLIENT] Sent: Message 6
+[TCP CLIENT] Received: ACK6
+[TCP CLIENT] Sent: Message 7
+[TCP CLIENT] Received: ACK7
+[TCP CLIENT] Sent: Message 8
+[TCP CLIENT] Received: ACK8
+[TCP CLIENT] Sent: Message 9
+[TCP CLIENT] Received: ACK9
+[TCP CLIENT] Sent: Message 10
+[TCP CLIENT] Received: ACK10
+[TCP CLIENT] Sent: DONE
+[TCP CLIENT] Closed connection
+[UDP CLIENT] Sent 50 packets...
+[UDP CLIENT] Sent 100 packets...
+[UDP CLIENT] Sent 150 packets...
+[UDP CLIENT] Sent 200 packets...
+[UDP CLIENT] All 200 packets sent
+[UDP CLIENT] Closed connection
+==================================================
+CLIENT FINISHED
+==================================================
+
+[SERVER OUTPUT]
+[UDP SERVER] Listening on port 8471
+[TCP SERVER] Listening on port 8470
+[TCP SERVER] Connection from ('127.0.0.1', 49175)
+[TCP SERVER] Received: HELLO SERVER
+[TCP SERVER] Greeting received
+[TCP SERVER] Received: Message 1
+[TCP SERVER] Sent ACK1
+[TCP SERVER] Received: Message 2
+[TCP SERVER] Sent ACK2
+[TCP SERVER] Received: Message 3
+[TCP SERVER] Sent ACK3
+[TCP SERVER] Received: Message 4
+[TCP SERVER] Sent ACK4
+[TCP SERVER] Received: Message 5
+[TCP SERVER] Sent ACK5
+[TCP SERVER] Received: Message 6
+[TCP SERVER] Sent ACK6
+[TCP SERVER] Received: Message 7
+[TCP SERVER] Sent ACK7
+[TCP SERVER] Received: Message 8
+[TCP SERVER] Sent ACK8
+[TCP SERVER] Received: Message 9
+[TCP SERVER] Sent ACK9
+[TCP SERVER] Received: Message 10
+[TCP SERVER] Sent ACK10
+[TCP SERVER] Received: DONE
+[TCP SERVER] Client finished
+[TCP SERVER] Total messages received: 10
+[TCP SERVER] Closed
+[UDP SERVER] Received 50 packets...
+[UDP SERVER] Received 100 packets...
+[UDP SERVER] Received 150 packets...
+[UDP SERVER] Received 200 packets...
+
+[UDP SERVER] ===== UDP Analysis =====
+[UDP SERVER] Total packets received: 200
+[UDP SERVER] Missing packets: 0
+[UDP SERVER] Out-of-order packets detected: 0
+[UDP SERVER] ================================
+
+[UDP SERVER] Closed
+[SERVER] Shutdown complete
+
+="============================================================================"
+ANALYSIS
+="============================================================================"
+
+1. TCP COMMUNICATION ANALYSIS:
+   - All messages received in order: YES
+   - Message count: 10/10 ✓
+   - Acknowledgments received: 10/10 (ACK1-ACK10) ✓
+   - Reliability: EXCELLENT (100% message delivery)
+   - Ordering: PERFECT (messages delivered in sequence)
+   - Result: SUCCESSFUL ✓
+
+2. UDP COMMUNICATION ANALYSIS:
+   - Total packets sent: 200
+   - Total packets received: 200
+   - Packet loss: 0% ✓
+   - Missing packets: 0 ✓
+   - Out-of-order packets: 0 ✓
+   - Result: SUCCESSFUL (In perfect network conditions) ✓
+
+3. KEY OBSERVATIONS:
+   - TCP provides guaranteed delivery with acknowledgments
+   - UDP delivered all packets reliably in this local network test
+   - TCP establishes connection before sending data (connection-oriented)
+   - UDP simply sends datagrams without connection establishment
+   - Both protocols completed successfully when server started first
+
+="============================================================================"
+

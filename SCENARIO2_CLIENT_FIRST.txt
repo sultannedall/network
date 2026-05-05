@@ -1,0 +1,130 @@
+================================================================================
+SCENARIO 2: CLIENT STARTS BEFORE SERVER (TIMING TEST)
+================================================================================
+
+Test Setup:
+- Client starts execution
+- No delay - server not running
+- Observe behavior of both TCP and UDP protocols
+
+[CLIENT OUTPUT - When Started Before Server]
+==================================================
+CLIENT STARTING
+==================================================
+[TCP CLIENT] Starting...
+[UDP CLIENT] Starting...
+[UDP CLIENT] Sent 50 packets...
+[UDP CLIENT] Sent 100 packets...
+[TCP CLIENT] Error: [WinError 10061] No connection could be made because the
+target machine actively refused it
+[UDP CLIENT] Sent 150 packets...
+[UDP CLIENT] Sent 200 packets...
+[UDP CLIENT] All 200 packets sent
+[UDP CLIENT] Closed connection
+==================================================
+CLIENT FINISHED
+==================================================
+
+
+OBSERVATIONS AND ANALYSIS:
+================================================================================
+
+1. TCP FAILURE (Connection Refused Error)
+   ─────────────────────────────────────────
+
+   Status: ✗ FAILED
+
+   Error Details:
+   - Error Code: WinError 10061
+   - Error Message: "No connection could be made because the target machine
+     actively refused it"
+   - Cause: No server listening on port 8470
+
+   Timeline:
+   - T=0.0s: TCP client attempts connection to 127.0.0.1:8470
+   - T=0.01s: Connection refused immediately
+   - T=0.02s: TCP client thread terminates with error
+
+   Why This Happened:
+   TCP requires a three-way handshake:
+   1. Client sends SYN packet to server
+   2. Server responds with SYN-ACK
+   3. Client sends ACK
+
+   Without step 2 (no listening server), the connection fails.
+
+   Data Transferred: 0 bytes
+   Messages Sent: 0
+   Messages Received (by server): N/A
+
+
+2. UDP SUCCESS (All Packets Sent)
+   ───────────────────────────────
+
+   Status: ✓ SUCCESS
+
+   Packets Sent: 200/200 (100%)
+
+   Timeline:
+   - T=0.0s: UDP client starts
+   - T=0.0-2.0s: Client sends packets without waiting for server
+   - T=2.0s: All 200 packets sent to socket
+
+   Why This Worked:
+   UDP is connectionless:
+   - No server handshake required
+   - Client simply sends datagrams to port 8471
+   - OS socket layer queues packets for transmission
+   - Network stack sends packets immediately
+   - No acknowledgment or confirmation needed
+
+   Packet Format: "Packet-1" through "Packet-200"
+   Total Data Sent: ~2.2 KB
+
+   Note: These packets are sent but would be lost if no server
+   is listening to receive them (they are not stored).
+
+
+KEY FINDING: Protocol Connection Models
+================================================================================
+
+This test demonstrates the CRITICAL DIFFERENCE in protocol design:
+
+TCP (Stream-Oriented):
+  • Establishes connection BEFORE data transfer
+  • Blocks until connection succeeds or fails
+  • If server not listening → FAILURE
+  • Prevents sending data without valid endpoint
+
+UDP (Datagram-Oriented):
+  • No connection establishment phase
+  • Sends data immediately
+  • Server startup order doesn't affect sending
+  • Data sent but may not be received if no listener
+  • "Fire and forget" approach
+
+
+IMPLICATIONS FOR REAL-WORLD SYSTEMS:
+================================================================================
+
+Database Connections (TCP):
+  - Must connect to database before queries
+  - Fails immediately if database is down
+  - Forces application to handle connection errors
+
+Live Streaming (UDP):
+  - Can start streaming even if viewers aren't ready
+  - Data sent continuously regardless
+  - Viewers can join at any time
+  - Missing packets not recovered
+
+Network Timeouts:
+TCP: May wait for response
+UDP: Never waits
+
+Reliability:
+TCP: Guaranteed or error
+UDP: Sent but not guaranteed
+
+================================================================================
+
